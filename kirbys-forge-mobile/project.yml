@@ -22,3 +22,19 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
+
+    preBuildScripts:
+      - name: Kirby Forge icon assets
+        script: |
+          set -e
+          ICON_DIR="$SRCROOT/KirbysForgeMobile/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          base64 -D -i "$SRCROOT/kirby-icon.b64" -o "$ICON_DIR/icon-1024.png"
+          for px in 40 58 60 80 87 120 180; do sips -z $px $px "$ICON_DIR/icon-1024.png" --out "$ICON_DIR/icon-$px.png" >/dev/null; done
+          sips -z 256 256 "$ICON_DIR/icon-1024.png" --out "$SRCROOT/KirbysForgeMobile/kirby-icon.png" >/dev/null
+
+    postBuildScripts:
+      - name: Copy Kirby icon into app bundle
+        script: |
+          set -e
+          cp "$SRCROOT/KirbysForgeMobile/kirby-icon.png" "$TARGET_BUILD_DIR/$WRAPPER_NAME/kirby-icon.png"
