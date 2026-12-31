@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kirby's Forge Mobile</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;background:#05070d;color:#fff}
+.phone{max-width:390px;margin:0 auto;min-height:100dvh;background:radial-gradient(120% 60% at 80% -10%,#1d4ed8 0,#0b1226 42%,#05070d 75%);padding:18px 16px 96px}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800;letter-spacing:.14em;font-size:13px}.logo span{color:#38bdf8}.pill{font-size:11px;padding:6px 10px;border:1px solid #ffffff33;border-radius:999px;background:#ffffff14}
+h1{font-size:34px;line-height:1.02;margin:22px 0 6px;letter-spacing:-.03em}.sub{color:#cbd5e1;font-size:14px;line-height:1.45}
+.card{background:linear-gradient(160deg,#ffffff1f,#ffffff0d);border:1px solid #ffffff24;border-radius:22px;padding:16px;margin-top:14px;backdrop-filter:blur(14px)}
+.card:focus-within,.sel{outline:2px solid #38bdf8;outline-offset:2px}
+.row{display:flex;gap:12px}.grow{flex:1}.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd;font-weight:700}
+.big{font-size:20px;font-weight:750;margin-top:4px}.muted{color:#cbd5e1;font-size:13px;line-height:1.4}
+.btn{appearance:none;border:0;border-radius:999px;padding:14px 18px;font-size:16px;font-weight:750;width:100%;margin-top:12px;background:#fff;color:#05070d;min-height:52px}
+.btn.blue{background:#0070d1;color:#fff}.btn.ghost{background:#ffffff17;color:#fff;border:1px solid #ffffff2b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.char{height:132px;border-radius:20px;padding:14px;background:linear-gradient(160deg,#334155,#0f172a);border:1px solid #ffffff26;text-align:left;color:#fff;font-size:16px}
+.char.sel{background:linear-gradient(160deg,#0070d1,#172554)}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.slot{height:52px;border-radius:14px;border:1px solid #ffffff2b;background:#ffffff12;color:#fff;font-weight:800}.slot.sel{background:#fff;color:#000}
+.status{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.75;background:#020617cc;border-radius:16px;padding:14px;border:1px solid #ffffff1f;white-space:pre-wrap}
+.pass{color:#4ade80}.warn{color:#facc15}.fail{color:#f87171}.wait{color:#fde047}.info{color:#7dd3fc}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(358px,calc(100% - 32px));display:flex;gap:6px;background:#0f172acc;border:1px solid #ffffff26;border-radius:999px;padding:6px;backdrop-filter:blur(16px)}
+nav button{flex:1;border:0;border-radius:999px;padding:11px 4px;background:transparent;color:#cbd5e1;font-weight:700;font-size:12px;min-height:44px}nav button.on{background:#fff;color:#000}
+.screen{display:none}.screen.on{display:block}.check{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #ffffff1a;font-size:15px}
+.toggle{width:52px;height:32px;border-radius:999px;background:#0070d1;position:relative}.toggle:after{content:"";position:absolute;right:3px;top:3px;width:26px;height:26px;background:#fff;border-radius:50%}
+</style></head><body><main class="phone">
+<div class="top"><div class="logo">KIRBY'S <span>FORGE</span> MOBILE</div><div class="pill">PS5 · LAN</div></div>
+
+<section class="screen on" id="home"><h1>Your save.<br>Your rules.</h1><p class="sub">Manual save + settings only. Xeno is source only — never the save.</p>
+<div class="card sel"><div class="label">Manual save</div><div class="big">SARC0002 · Mami Knows Best</div><p class="muted">Hash 813f24fd… · progress kept · Duffy carried</p><button class="btn blue">Download from PS5</button><button class="btn ghost">Import file</button></div>
+<div class="card"><div class="label">Settings</div><div class="big">Profile Settings</div><p class="muted">Encrypted · retained with manual save · 2 files total</p></div>
+<div class="card"><div class="label">Status</div><div class="status"><span class="pass">[PASS]</span> Andy byte-identical
+<span class="pass">[PASS]</span> Chain cache idx6
+<span class="warn">[WARN]</span> Cache budget 23/23
+<span class="wait">[WAITING]</span> Console transfer</div></div></section>
+
+<section class="screen" id="char"><h1>Character</h1><p class="sub">Pick one. No default, no accidental both.</p>
+<div class="grid"><button class="char sel">REMEDY<br><span class="muted">Jason slot<br>10/10 outfits<br>6 tattoos</span></button><button class="char">ANDY<br><span class="muted">Lucia slot<br>6/10 outfits<br>Pale locked</span></button></div>
+<div class="card"><div class="label">Outfit slot</div><div class="slots" id="slots"></div><p class="muted">10 · Headliners</p></div>
+<div class="card"><div class="check"><span>Worn</span><span class="toggle"></span></div><div class="check"><span>Second record</span><span class="toggle"></span></div><div class="check"><span>Saved slot</span><span class="toggle"></span></div></div></section>
+
+<section class="screen" id="plan"><h1>Transplant</h1><p class="sub">Plan first. Build second. Upload third. Never one tap.</p>
+<div class="card"><div class="label">Source · Xeno export</div><div class="big">6 tattoo kits</div><p class="muted">1657 · 0586 · 2782 · 1564 · 4411 · 4152</p></div>
+<div class="card"><div class="label">Diff preview</div><div class="status"><span class="info">SELECTED</span> 6 kits → worn,second,base
+<span class="warn">IGNORED</span> Andy rewrite in Xeno
+<span class="fail">FORBIDDEN</span> Upload Xeno whole
+<span class="pass">[PASS]</span> Headliners preserved</div>
+<button class="btn">1 · Plan</button><button class="btn ghost">2 · Build</button><button class="btn blue">3 · Upload</button></div></section>
+
+<section class="screen" id="up"><h1>Upload</h1><p class="sub">Delete GTA VI saved data including autosave, then Data Transfer.</p>
+<div class="card"><div class="status"><span class="wait">● WAITING</span> Kirby's Forge
+Manual + settings only
+Load SARC0002 manual
+<span class="fail">NOT Continue</span>
+Remedy first, then Andy</div><button class="btn blue">Start transfer</button></div></section>
+
+<nav><button class="on" data-s="home">Save</button><button data-s="char">Character</button><button data-s="plan">Transplant</button><button data-s="up">Upload</button></nav>
+</main><script>
+const slots=document.getElementById('slots');for(let i=1;i<=10;i++){let b=document.createElement('button');b.className='slot'+(i==10?' sel':'');b.textContent=i;b.onclick=()=>{document.querySelectorAll('.slot').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};slots.appendChild(b)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));document.getElementById(b.dataset.s).classList.add('on');scrollTo(0,0)});
+document.querySelectorAll('.char').forEach(b=>b.onclick=()=>{document.querySelectorAll('.char').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});
+</script></body></html>
