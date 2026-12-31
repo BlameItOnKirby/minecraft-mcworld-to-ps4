@@ -1,0 +1,47 @@
+name: Kirby's Forge Mobile IPA
+on:
+  push:
+    branches: [kirbys-forge-mobile-build]
+    paths:
+      - 'kirbys-forge-mobile/**'
+      - '!kirbys-forge-mobile/dist/**'
+      - '.github/workflows/kirbys-forge-mobile-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: kirbys-forge-mobile-build
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: kirbys-forge-mobile
+        run: xcodegen generate
+      - name: Build unsigned
+        working-directory: kirbys-forge-mobile
+        run: |
+          xcodebuild -project KirbysForgeMobile.xcodeproj -scheme KirbysForgeMobile -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package IPA
+        working-directory: kirbys-forge-mobile
+        run: |
+          rm -rf Payload dist
+          mkdir -p Payload dist
+          cp -R build/Build/Products/Release-iphoneos/KirbysForgeMobile.app Payload/
+          zip -r dist/KirbysForgeMobile.ipa Payload
+          ls -lh dist/KirbysForgeMobile.ipa
+          shasum -a 256 dist/KirbysForgeMobile.ipa | tee dist/KirbysForgeMobile.ipa.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KirbysForgeMobile-ipa
+          path: kirbys-forge-mobile/dist/KirbysForgeMobile.ipa
+      - name: Commit IPA back to build branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kirbys-forge-mobile/dist/KirbysForgeMobile.ipa kirbys-forge-mobile/dist/KirbysForgeMobile.ipa.sha256
+          git commit -m "Kirby's Forge Mobile unsigned IPA [skip ci]" || echo "nothing to commit"
+          git push origin HEAD:kirbys-forge-mobile-build
