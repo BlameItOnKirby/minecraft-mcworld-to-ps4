@@ -43,9 +43,9 @@ nav button.on{background:#fff;color:#000}
 
 <section class="screen on" id="s-home">
 <h1>Your save. Your rules.</h1><p class="sub">Manual + settings only. Xeno source only — never the save.</p>
-<div class="card"><div class="label">PS5 IP address</div>
-<div class="row" style="margin-top:8px"><input id="ip" placeholder="192.168.1.50" inputmode="decimal" style="flex:1.4"><button class="btn ghost" id="probe" style="flex:1">Probe PS5</button></div>
-<p class="muted" id="probeOut">Enter PS5 IP (Settings → Network). Probe checks transfer ports.</p></div>
+<div class="card"><div class="label">Transfer · app seeks PS5</div><div class="big" id="waitState">Not waiting</div>
+<p class="muted" id="waitOut">Tap Start WAITING. This phone advertises on your Wi-Fi (TCP 1004/1005 · UDP 1006) and the PS5 finds it — same direction as Garlic/ViceCustom. Then PS5: Data Transfer → Continue → Kirby's Forge.</p>
+<div class="row" style="margin-top:8px"><button class="btn blue" id="waitBtn">Start WAITING</button><button class="btn ghost" id="waitStop">Stop</button></div></div>
 <div class="card"><div class="label">Manual save · proven base</div><div class="big" id="baseName">No file yet</div><p class="muted" id="baseMeta">Import decrypted inner (SARC0002) or download zip.</p>
 <div class="row" style="margin-top:8px"><button class="btn blue" onclick="pick('base')">Import base</button><button class="btn ghost" onclick="pick('settings')">Settings</button></div></div>
 <div class="status" id="logHome"></div>
@@ -87,7 +87,7 @@ nav button.on{background:#fff;color:#000}
 const S={base:null,source:null,settings:null,built:null,char:'remedy',slot:10,targets:{worn:true,second:true,saved:true},plan:null};
 const $=id=>document.getElementById(id);
 const NAMES={remedy:['Soldier','Football',"Dealer's Choice",'Ocean Beach','Cartel Heist','Sunset','Diver','Dirt Bike','Costume Party','Headliners'],andy:['Dirty Work','Nudist','Stripper','Diver','Ocean Beach','Mascot']};
-function log(id,cls,msg){const el=$(id);el.innerHTML+=`<span class="${cls}">${msg}</span>\n`;el.scrollTop=el.scrollHeight}
+const _lastLog={};function log(id,cls,msg){if(_lastLog[id]===msg)return;_lastLog[id]=msg;const el=$(id);el.innerHTML+=`<span class="${cls}">${msg}</span>\n`;el.scrollTop=el.scrollHeight}
 function native(cmd,obj={}){if(window.webkit?.messageHandlers?.forge)webkit.messageHandlers.forge.postMessage({cmd,...obj});else log('logHome','warn','[WARN] Native bridge unavailable (browser preview)')}
 function pick(kind){native('pick',{kind})}
 function b64ToBytes(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
@@ -101,13 +101,15 @@ window.__native=async(ev,d)=>{
   if(d.kind==='source'){$('srcName').textContent=d.name;$('srcMeta').textContent=`${d.bytes} B · sha256 ${hash.slice(0,16)}… · source only`;log('logPlan','info',`SOURCE ${d.name} ${hash.slice(0,8)}`)}
   if(d.kind==='settings')log('logHome','pass',`[PASS] Settings ${d.name} ${d.bytes} B retained`);
   $('planBtn').disabled=!(S.base&&S.source);}
- if(ev==='probeResult'){$('probeOut').textContent=d.ok?`PS5 reachable ${d.ip}:${d.port}`:`No answer ${d.ip}:${d.port} — ${d.error||''}`;log('logHome',d.ok?'pass':'warn',(d.ok?'[PASS] ':'[WARN] ')+$('probeOut').textContent)}
- if(ev==='listenState'){$('upState').textContent=d.state==='waiting'?'● WAITING — start PS5 transfer':d.state;log('logUp',d.state==='waiting'?'wait':'info',`[${d.state.toUpperCase()}] port ${d.port||''} ${d.error||''}`)}
- if(ev==='listenData')log('logUp','info',`PS5 sent ${d.bytes} B`);
+ if(ev==='listenState'){const w=d.state==='waiting',txt=w?'● WAITING — PS5 can find this phone':d.state==='connected'?'● PS5 connected':d.state==='discovered'?'● PS5 found this phone':d.state;
+  $('waitState').textContent=txt;$('upState').textContent=txt;
+  if(d.ip)$('waitOut').textContent=`Phone ${d.ip} · TCP 1004/1005 · UDP 1006. PS5: Data Transfer → Continue → Kirby's Forge.`;
+  const line=`[${d.state.toUpperCase()}] ${d.detail||''}`.trim();
+  log('logHome',w?'wait':'info',line);log('logUp',w?'wait':'info',line)}
+ if(ev==='listenData')log('logUp','info',`PS5 sent ${d.bytes} B on ${d.port||''}`);
  if(ev==='saveResult')log('logPlan',d.ok?'pass':'fail',d.ok?`[PASS] Exported ${d.path} ${d.bytes} B`:'[FAIL] '+d.error);
 };
-$('probe').onclick=()=>{const ip=$('ip').value.trim();if(!ip){$('probeOut').textContent='Type PS5 IP first.';return}localStorage.ip=ip;native('probe',{ip,port:1004});setTimeout(()=>native('probe',{ip,port:1005}),600)};
-$('ip').value=localStorage.ip||'';
+
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));$('s-'+b.dataset.s).classList.add('on')});
 document.querySelectorAll('.char').forEach(b=>b.onclick=()=>{document.querySelectorAll('.char').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');S.char=b.dataset.char;renderSlots();log('logChar','info','Character: '+S.char)});
 function renderSlots(){const n=NAMES[S.char].length;if(S.slot>n)S.slot=n;$('slots').innerHTML='';for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='slot'+(i===S.slot?' sel':'');b.textContent=i;b.disabled=i>n;b.style.opacity=i>n?.3:1;b.onclick=()=>{S.slot=i;renderSlots()};$('slots').appendChild(b)}$('slotName').textContent=S.slot+' · '+NAMES[S.char][S.slot-1]}
@@ -125,8 +127,10 @@ $('oracleBtn').onclick=async()=>{try{const r=await fetch('https://garlicsaves.co
  $('oracleOut').textContent='Open verification link, approve, then tap again. Code expires 10 min.';log('logUp','wait','[WAITING] '+(d.verification_uri||JSON.stringify(d)));
  if(d.verification_uri)window.open(d.verification_uri);localStorage.device_code=d.device_code;
 }catch(e){log('logUp','fail','[FAIL] Oracle '+e.message)}};
-$('listenBtn').onclick=()=>{native('awake',{on:true});native('listen',{port:1004});native('listen',{port:1005})};
-$('stopBtn').onclick=()=>native('stopListen');
+function startWaiting(){native('awake',{on:true});native('listen')}
+function stopWaiting(){native('stopListen');native('awake',{on:false})}
+$('listenBtn').onclick=startWaiting;$('waitBtn').onclick=startWaiting;
+$('stopBtn').onclick=stopWaiting;$('waitStop').onclick=stopWaiting;
 log('logHome','info','Kirby\u2019s Forge Mobile ready. Import base + source.');
 log('logChar','pass','[PASS] Andy pale locked · chain idx6 guarded');
 log('logPlan','warn','[WARN] Plan required before build');

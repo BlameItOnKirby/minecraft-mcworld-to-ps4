@@ -11,8 +11,10 @@ struct KirbysForgeMobileApp: App {
 final class Bridge: NSObject, WKScriptMessageHandler, UIDocumentPickerDelegate {
     weak var web: WKWebView?
     var pickKind = "base"
-    var listener: NWListener?
+    var listeners: [UInt16: NWListener] = []
     var conns: [NWConnection] = []
+    var readyPorts: Set<UInt16> = []
+    var seenDiscovery: Set<String> = []
 
     func userContentController(_ u: WKUserContentController, didReceive m: WKScriptMessage) {
         guard let d = m.body as? [String: Any], let cmd = d["cmd"] as? String else { return }
@@ -31,14 +33,13 @@ final class Bridge: NSObject, WKScriptMessageHandler, UIDocumentPickerDelegate {
                  root()?.present(vc, animated: true)
                  emit("saveResult", ["ok": true, "path": name, "bytes": data.count])
             } catch { emit("saveResult", ["ok": false, "error": "\(error)"]) }
-        case "probe":
-            let ip = d["ip"] as? String ?? ""; let port = UInt16(d["port"] as? Int ?? 1004)
-            probe(ip: ip, port: port)
         case "listen":
-            listen(port: UInt16(d["port"] as? Int ?? 1004))
+            startWaiting()
         case "stopListen":
-            listener?.cancel(); listener = nil; conns.forEach { $0.cancel() }; conns = []
-            emit("listenState", ["state": "stopped"])
+            listeners.values.forEach { $0.cancel() }; listeners = [:]
+            conns.forEach { $0.cancel() }; conns = []
+            readyPorts = []; seenDiscovery = []
+            emit("listenState", ["state": "stopped", "detail": "listener stopped"])
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (d["on"] as? Bool) ?? true
         default: break
@@ -58,46 +59,115 @@ final class Bridge: NSObject, WKScriptMessageHandler, UIDocumentPickerDelegate {
         emit("picked", ["kind": pickKind, "ok": true, "name": url.lastPathComponent,
                         "bytes": data.count, "data": data.base64EncodedString()])
     }
-    func probe(ip: String, port: UInt16) {
-        guard let p = NWEndpoint.Port(rawValue: port) else { emit("probeResult", ["ok": false, "error": "bad port"]); return }
-        let c = NWConnection(host: NWEndpoint.Host(ip), port: p, using: .tcp)
-        c.stateUpdateHandler = { [weak self] s in
-            switch s {
-            case .ready: self?.emit("probeResult", ["ok": true, "ip": ip, "port": Int(port)]); c.cancel()
-            case .failed(let e): self?.emit("probeResult", ["ok": false, "ip": ip, "port": Int(port), "error": "\(e)"])
-            case .waiting(let e): self?.emit("probeResult", ["ok": false, "ip": ip, "port": Int(port), "error": "waiting \(e)"])
-            default: break
-            }
-        }
-        c.start(queue: .global())
-        DispatchQueue.global().asyncAfter(deadline: .now() + 4) { c.cancel() }
+    // Transfer direction (Garlic/ViceCustom parity): the app WAITS and
+    // advertises; the PS5 discovers it and connects in. The app never
+    // dials the PS5. TCP 1004 = control, TCP 1005 = data,
+    // UDP 1006 = discovery (DDP SRCH).
+    func startWaiting() {
+        guard listeners.isEmpty else {
+            emit("listenState", ["state": "waiting", "ip": localIP(),
+                                 "detail": "already WAITING on 1004/1005/1006"]); return }
+        readyPorts = []; seenDiscovery = []
+        listenTCP(port: 1004); listenTCP(port: 1005); listenUDP(port: 1006)
     }
-    func listen(port: UInt16) {
+    func markReady(_ port: UInt16) {
+        readyPorts.insert(port)
+        if readyPorts.count == 3 {
+            emit("listenState", ["state": "waiting", "ip": localIP(),
+                                 "detail": "WAITING — PS5: Data Transfer, pick Kirby's Forge"])
+        }
+    }
+    func listenTCP(port: UInt16) {
         do {
             let l = try NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: port)!)
-            listener = l
+            listeners[port] = l
             l.newConnectionHandler = { [weak self] c in
                 guard let self else { return }
                 self.conns.append(c)
-                self.emit("listenState", ["state": "connected", "port": Int(port)])
+                self.emit("listenState", ["state": "connected",
+                                          "detail": "PS5 connected on TCP \(port)"])
                 c.start(queue: .global())
-                self.receive(c)
+                self.receive(c, port: port)
             }
-            l.stateUpdateHandler = { [weak self] s in
-                if case .ready = s { self?.emit("listenState", ["state": "waiting", "port": Int(port)]) }
-                if case .failed(let e) = s { self?.emit("listenState", ["state": "failed", "error": "\(e)"]) }
+            l.stateUpdateHandler = { [weak self] st in
+                if case .ready = st { self?.markReady(port) }
+                if case .failed(let e) = st {
+                    self?.emit("listenState", ["state": "failed",
+                                               "detail": "TCP \(port): \(e)"]) }
             }
             l.start(queue: .global())
-        } catch { emit("listenState", ["state": "failed", "error": "\(error)"]) }
+        } catch {
+            emit("listenState", ["state": "failed", "detail": "TCP \(port): \(error)"])
+        }
     }
-    func receive(_ c: NWConnection) {
+    func listenUDP(port: UInt16) {
+        do {
+            let l = try NWListener(using: .udp, on: NWEndpoint.Port(rawValue: port)!)
+            listeners[port] = l
+            l.newConnectionHandler = { [weak self] c in
+                guard let self else { return }
+                self.conns.append(c)
+                c.start(queue: .global())
+                self.receiveDiscovery(c)
+            }
+            l.stateUpdateHandler = { [weak self] st in
+                if case .ready = st { self?.markReady(port) }
+                if case .failed(let e) = st {
+                    // UDP discovery can be entitlement-limited on iOS;
+                    // TCP WAITING still stands, say so once, no spam.
+                    self?.readyPorts.insert(port)
+                    self?.emit("listenState", ["state": "waiting", "ip": self?.localIP() ?? "",
+                                               "detail": "UDP 1006 limited (\(e)); TCP WAITING stands"])
+                }
+            }
+            l.start(queue: .global())
+        } catch {
+            readyPorts.insert(port)
+            emit("listenState", ["state": "waiting", "ip": localIP(),
+                                 "detail": "UDP 1006 unavailable; TCP WAITING stands"])
+        }
+    }
+    func receiveDiscovery(_ c: NWConnection) {
+        c.receiveMessage { [weak self] data, _, _, err in
+            guard let self else { return }
+            if let data, !data.isEmpty {
+                let from = "\(c.endpoint)"
+                if !self.seenDiscovery.contains(from) {
+                    self.seenDiscovery.insert(from)
+                    self.emit("listenState", ["state": "discovered",
+                                              "detail": "PS5 discovery heard (\(data.count) B) — waiting for its TCP connect"])
+                }
+            }
+            if err == nil { self.receiveDiscovery(c) }
+        }
+    }
+    func receive(_ c: NWConnection, port: UInt16) {
         c.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, done, err in
             if let data, !data.isEmpty {
-                self?.emit("listenData", ["bytes": data.count, "data": data.base64EncodedString()])
+                self?.emit("listenData", ["bytes": data.count, "port": Int(port),
+                                          "data": data.base64EncodedString()])
             }
-            if done || err != nil { self?.emit("listenState", ["state": "closed"]); return }
-            self?.receive(c)
+            if done || err != nil {
+                self?.emit("listenState", ["state": "closed",
+                                           "detail": "TCP \(port) closed"]); return }
+            self?.receive(c, port: port)
         }
+    }
+    func localIP() -> String {
+        var addr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&addr) == 0, let first = addr else { return "" }
+        defer { freeifaddrs(addr) }
+        var ip = ""
+        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            let flags = Int32(ptr.pointee.ifa_flags)
+            guard (flags & IFF_UP) != 0, (flags & IFF_LOOPBACK) == 0,
+                  let sa = ptr.pointee.ifa_addr, sa.pointee.sa_family == UInt8(AF_INET),
+                  String(cString: ptr.pointee.ifa_name) == "en0" else { continue }
+            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            if getnameinfo(sa, socklen_t(sa.pointee.sa_len), &host, socklen_t(host.count),
+                           nil, 0, NI_NUMERICHOST) == 0 { ip = String(cString: host) }
+        }
+        return ip
     }
 }
 
