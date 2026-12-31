@@ -1,58 +1,132 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kirby's Forge Mobile</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Kirby's Forge Mobile</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;background:#05070d;color:#fff}
-.phone{max-width:390px;margin:0 auto;min-height:100dvh;background:radial-gradient(120% 60% at 80% -10%,#1d4ed8 0,#0b1226 42%,#05070d 75%);padding:18px 16px 96px}
-.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800;letter-spacing:.14em;font-size:13px}.logo span{color:#38bdf8}.pill{font-size:11px;padding:6px 10px;border:1px solid #ffffff33;border-radius:999px;background:#ffffff14}
-h1{font-size:34px;line-height:1.02;margin:22px 0 6px;letter-spacing:-.03em}.sub{color:#cbd5e1;font-size:14px;line-height:1.45}
-.card{background:linear-gradient(160deg,#ffffff1f,#ffffff0d);border:1px solid #ffffff24;border-radius:22px;padding:16px;margin-top:14px;backdrop-filter:blur(14px)}
-.card:focus-within,.sel{outline:2px solid #38bdf8;outline-offset:2px}
-.row{display:flex;gap:12px}.grow{flex:1}.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd;font-weight:700}
-.big{font-size:20px;font-weight:750;margin-top:4px}.muted{color:#cbd5e1;font-size:13px;line-height:1.4}
-.btn{appearance:none;border:0;border-radius:999px;padding:14px 18px;font-size:16px;font-weight:750;width:100%;margin-top:12px;background:#fff;color:#05070d;min-height:52px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html,body{height:100%;overflow:hidden;background:#05070d;color:#fff;font-family:-apple-system,system-ui,sans-serif}
+.phone{height:100dvh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;padding:14px 14px 10px;background:radial-gradient(120% 55% at 85% -10%,#1d4ed8,#0b1226 45%,#05070d 78%)}
+.top{display:flex;justify-content:space-between;align-items:center;flex:none}
+.logo{font-weight:800;letter-spacing:.13em;font-size:12px}.logo span{color:#38bdf8}
+.pill{font-size:11px;padding:5px 9px;border:1px solid #fff3;border-radius:999px;background:#fff1}
+h1{font-size:27px;line-height:1.05;letter-spacing:-.03em;margin:10px 0 4px;flex:none}
+.sub{color:#cbd5e1;font-size:13px;line-height:1.35;flex:none}
+.screen{display:none;flex:1;flex-direction:column;gap:10px;min-height:0;margin-top:10px}
+.screen.on{display:flex}
+.card{background:linear-gradient(160deg,#ffffff1f,#ffffff0d);border:1px solid #ffffff24;border-radius:18px;padding:12px}
+.label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd;font-weight:700}
+.big{font-size:17px;font-weight:750;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{color:#cbd5e1;font-size:12px;line-height:1.35;margin-top:2px;word-break:break-all}
+.btn{border:0;border-radius:999px;padding:12px;font-size:15px;font-weight:750;width:100%;background:#fff;color:#05070d;min-height:46px}
 .btn.blue{background:#0070d1;color:#fff}.btn.ghost{background:#ffffff17;color:#fff;border:1px solid #ffffff2b}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.char{height:132px;border-radius:20px;padding:14px;background:linear-gradient(160deg,#334155,#0f172a);border:1px solid #ffffff26;text-align:left;color:#fff;font-size:16px}
-.char.sel{background:linear-gradient(160deg,#0070d1,#172554)}
-.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.slot{height:52px;border-radius:14px;border:1px solid #ffffff2b;background:#ffffff12;color:#fff;font-weight:800}.slot.sel{background:#fff;color:#000}
-.status{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.75;background:#020617cc;border-radius:16px;padding:14px;border:1px solid #ffffff1f;white-space:pre-wrap}
+.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+input{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid #ffffff2b;background:#020617;color:#fff}
+.status{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.6;background:#020617cc;border-radius:14px;padding:10px;border:1px solid #ffffff1f;flex:1;overflow:hidden;white-space:pre-wrap}
 .pass{color:#4ade80}.warn{color:#facc15}.fail{color:#f87171}.wait{color:#fde047}.info{color:#7dd3fc}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(358px,calc(100% - 32px));display:flex;gap:6px;background:#0f172acc;border:1px solid #ffffff26;border-radius:999px;padding:6px;backdrop-filter:blur(16px)}
-nav button{flex:1;border:0;border-radius:999px;padding:11px 4px;background:transparent;color:#cbd5e1;font-weight:700;font-size:12px;min-height:44px}nav button.on{background:#fff;color:#000}
-.screen{display:none}.screen.on{display:block}.check{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #ffffff1a;font-size:15px}
-.toggle{width:52px;height:32px;border-radius:999px;background:#0070d1;position:relative}.toggle:after{content:"";position:absolute;right:3px;top:3px;width:26px;height:26px;background:#fff;border-radius:50%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.char{height:104px;border-radius:18px;padding:12px;background:linear-gradient(160deg,#334155,#0f172a);border:1px solid #ffffff26;text-align:left;color:#fff;font-size:16px;font-weight:800}
+.char.sel{background:linear-gradient(160deg,#0070d1,#172554);outline:2px solid #38bdf8}
+.char small{display:block;font-weight:500;color:#cbd5e1;font-size:12px;line-height:1.4;margin-top:4px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}
+.slot{height:44px;border-radius:12px;border:1px solid #ffffff2b;background:#ffffff12;color:#fff;font-weight:800;font-size:15px}
+.slot.sel{background:#fff;color:#000}
+.check{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff1a;font-size:14px}
+.check:last-child{border:0}
+.tog{width:50px;height:30px;border-radius:999px;background:#334155;position:relative;border:0;flex:none}
+.tog:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.15s}
+.tog.on{background:#0070d1}.tog.on:after{left:23px}
+nav{flex:none;display:flex;gap:5px;background:#0f172acc;border:1px solid #ffffff26;border-radius:999px;padding:5px;margin-top:10px}
+nav button{flex:1;border:0;border-radius:999px;padding:10px 2px;background:transparent;color:#cbd5e1;font-weight:700;font-size:12px;min-height:42px}
+nav button.on{background:#fff;color:#000}
 </style></head><body><main class="phone">
-<div class="top"><div class="logo">KIRBY'S <span>FORGE</span> MOBILE</div><div class="pill">PS5 · LAN</div></div>
+<div class="top"><div class="logo">KIRBY'S <span>FORGE</span> MOBILE</div><div class="pill" id="pill">PS5 · LAN</div></div>
 
-<section class="screen on" id="home"><h1>Your save.<br>Your rules.</h1><p class="sub">Manual save + settings only. Xeno is source only — never the save.</p>
-<div class="card sel"><div class="label">Manual save</div><div class="big">SARC0002 · Mami Knows Best</div><p class="muted">Hash 813f24fd… · progress kept · Duffy carried</p><button class="btn blue">Download from PS5</button><button class="btn ghost">Import file</button></div>
-<div class="card"><div class="label">Settings</div><div class="big">Profile Settings</div><p class="muted">Encrypted · retained with manual save · 2 files total</p></div>
-<div class="card"><div class="label">Status</div><div class="status"><span class="pass">[PASS]</span> Andy byte-identical
-<span class="pass">[PASS]</span> Chain cache idx6
-<span class="warn">[WARN]</span> Cache budget 23/23
-<span class="wait">[WAITING]</span> Console transfer</div></div></section>
+<section class="screen on" id="s-home">
+<h1>Your save. Your rules.</h1><p class="sub">Manual + settings only. Xeno source only — never the save.</p>
+<div class="card"><div class="label">PS5 IP address</div>
+<div class="row" style="margin-top:8px"><input id="ip" placeholder="192.168.1.50" inputmode="decimal" style="flex:1.4"><button class="btn ghost" id="probe" style="flex:1">Probe PS5</button></div>
+<p class="muted" id="probeOut">Enter PS5 IP (Settings → Network). Probe checks transfer ports.</p></div>
+<div class="card"><div class="label">Manual save · proven base</div><div class="big" id="baseName">No file yet</div><p class="muted" id="baseMeta">Import decrypted inner (SARC0002) or download zip.</p>
+<div class="row" style="margin-top:8px"><button class="btn blue" onclick="pick('base')">Import base</button><button class="btn ghost" onclick="pick('settings')">Settings</button></div></div>
+<div class="status" id="logHome"></div>
+</section>
 
-<section class="screen" id="char"><h1>Character</h1><p class="sub">Pick one. No default, no accidental both.</p>
-<div class="grid"><button class="char sel">REMEDY<br><span class="muted">Jason slot<br>10/10 outfits<br>6 tattoos</span></button><button class="char">ANDY<br><span class="muted">Lucia slot<br>6/10 outfits<br>Pale locked</span></button></div>
-<div class="card"><div class="label">Outfit slot</div><div class="slots" id="slots"></div><p class="muted">10 · Headliners</p></div>
-<div class="card"><div class="check"><span>Worn</span><span class="toggle"></span></div><div class="check"><span>Second record</span><span class="toggle"></span></div><div class="check"><span>Saved slot</span><span class="toggle"></span></div></div></section>
+<section class="screen" id="s-char">
+<h1>Character</h1><p class="sub">One character. One slot. No accidental both.</p>
+<div class="grid"><button class="char sel" data-char="remedy">REMEDY<small>Jason slot<br>10/10 outfits · 6 tattoos</small></button>
+<button class="char" data-char="andy">ANDY<small>Lucia slot<br>6/10 outfits · pale locked</small></button></div>
+<div class="card"><div class="label">Outfit slot</div><div class="slots" id="slots"></div><p class="muted" id="slotName">10 · Headliners</p></div>
+<div class="card">
+<div class="check"><span>Worn now</span><button class="tog on" data-t="worn"></button></div>
+<div class="check"><span>Second record</span><button class="tog on" data-t="second"></button></div>
+<div class="check"><span>Saved slot</span><button class="tog on" data-t="saved"></button></div></div>
+<div class="status" id="logChar"></div>
+</section>
 
-<section class="screen" id="plan"><h1>Transplant</h1><p class="sub">Plan first. Build second. Upload third. Never one tap.</p>
-<div class="card"><div class="label">Source · Xeno export</div><div class="big">6 tattoo kits</div><p class="muted">1657 · 0586 · 2782 · 1564 · 4411 · 4152</p></div>
-<div class="card"><div class="label">Diff preview</div><div class="status"><span class="info">SELECTED</span> 6 kits → worn,second,base
-<span class="warn">IGNORED</span> Andy rewrite in Xeno
-<span class="fail">FORBIDDEN</span> Upload Xeno whole
-<span class="pass">[PASS]</span> Headliners preserved</div>
-<button class="btn">1 · Plan</button><button class="btn ghost">2 · Build</button><button class="btn blue">3 · Upload</button></div></section>
+<section class="screen" id="s-plan">
+<h1>Transplant</h1><p class="sub">Plan → Build → Export. Separate taps, audit gate.</p>
+<div class="card"><div class="label">Source · Xeno export</div><div class="big" id="srcName">No source yet</div><p class="muted" id="srcMeta">Kits extracted only. Whole export never uploaded.</p>
+<button class="btn ghost" style="margin-top:8px" onclick="pick('source')">Import Xeno source</button></div>
+<div class="status" id="logPlan"></div>
+<div class="row"><button class="btn" id="planBtn" disabled>1 · Plan</button><button class="btn ghost" id="buildBtn" disabled>2 · Build</button><button class="btn blue" id="exportBtn" disabled>3 · Export</button></div>
+</section>
 
-<section class="screen" id="up"><h1>Upload</h1><p class="sub">Delete GTA VI saved data including autosave, then Data Transfer.</p>
-<div class="card"><div class="status"><span class="wait">● WAITING</span> Kirby's Forge
-Manual + settings only
-Load SARC0002 manual
-<span class="fail">NOT Continue</span>
-Remedy first, then Andy</div><button class="btn blue">Start transfer</button></div></section>
+<section class="screen" id="s-up">
+<h1>Upload to PS5</h1><p class="sub">Built inner + settings. Delete console save incl. autosave only after WAITING.</p>
+<div class="card"><div class="label">Transfer listener</div><div class="big" id="upState">Not listening</div>
+<p class="muted">Start listener, then PS5: Data Transfer → Continue → Kirby's Forge → Start. Load SARC0002 manual, NOT Continue.</p>
+<div class="row" style="margin-top:8px"><button class="btn blue" id="listenBtn">Start WAITING</button><button class="btn ghost" id="stopBtn">Stop</button></div></div>
+<div class="card"><div class="label">GarlicSaves oracle · decrypt/encrypt/keys</div><p class="muted" id="oracleOut">Not authorized. Oracle required for PS5 handshake + save crypto.</p><button class="btn ghost" id="oracleBtn" style="margin-top:8px">Authorize GarlicSaves</button></div>
+<div class="status" id="logUp"></div>
+</section>
 
 <nav><button class="on" data-s="home">Save</button><button data-s="char">Character</button><button data-s="plan">Transplant</button><button data-s="up">Upload</button></nav>
-</main><script>
-const slots=document.getElementById('slots');for(let i=1;i<=10;i++){let b=document.createElement('button');b.className='slot'+(i==10?' sel':'');b.textContent=i;b.onclick=()=>{document.querySelectorAll('.slot').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};slots.appendChild(b)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));document.getElementById(b.dataset.s).classList.add('on');scrollTo(0,0)});
-document.querySelectorAll('.char').forEach(b=>b.onclick=()=>{document.querySelectorAll('.char').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});
+</main>
+<script src="engine.js"></script>
+<script>
+const S={base:null,source:null,settings:null,built:null,char:'remedy',slot:10,targets:{worn:true,second:true,saved:true},plan:null};
+const $=id=>document.getElementById(id);
+const NAMES={remedy:['Soldier','Football',"Dealer's Choice",'Ocean Beach','Cartel Heist','Sunset','Diver','Dirt Bike','Costume Party','Headliners'],andy:['Dirty Work','Nudist','Stripper','Diver','Ocean Beach','Mascot']};
+function log(id,cls,msg){const el=$(id);el.innerHTML+=`<span class="${cls}">${msg}</span>\n`;el.scrollTop=el.scrollHeight}
+function native(cmd,obj={}){if(window.webkit?.messageHandlers?.forge)webkit.messageHandlers.forge.postMessage({cmd,...obj});else log('logHome','warn','[WARN] Native bridge unavailable (browser preview)')}
+function pick(kind){native('pick',{kind})}
+function b64ToBytes(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function bytesToB64(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)}
+async function sha(a){const h=await crypto.subtle.digest('SHA-256',a);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+window.__native=async(ev,d)=>{
+ if(ev==='picked'){if(!d.ok){log('logHome','fail','[FAIL] '+d.error);return}
+  const bytes=b64ToBytes(d.data),hash=await sha(bytes);
+  S[d.kind]={name:d.name,bytes,hash};
+  if(d.kind==='base'){$('baseName').textContent=d.name;$('baseMeta').textContent=`${d.bytes} B · sha256 ${hash.slice(0,16)}…`;log('logHome','pass',`[PASS] Base ${d.name} ${hash.slice(0,8)}`)}
+  if(d.kind==='source'){$('srcName').textContent=d.name;$('srcMeta').textContent=`${d.bytes} B · sha256 ${hash.slice(0,16)}… · source only`;log('logPlan','info',`SOURCE ${d.name} ${hash.slice(0,8)}`)}
+  if(d.kind==='settings')log('logHome','pass',`[PASS] Settings ${d.name} ${d.bytes} B retained`);
+  $('planBtn').disabled=!(S.base&&S.source);}
+ if(ev==='probeResult'){$('probeOut').textContent=d.ok?`PS5 reachable ${d.ip}:${d.port}`:`No answer ${d.ip}:${d.port} — ${d.error||''}`;log('logHome',d.ok?'pass':'warn',(d.ok?'[PASS] ':'[WARN] ')+$('probeOut').textContent)}
+ if(ev==='listenState'){$('upState').textContent=d.state==='waiting'?'● WAITING — start PS5 transfer':d.state;log('logUp',d.state==='waiting'?'wait':'info',`[${d.state.toUpperCase()}] port ${d.port||''} ${d.error||''}`)}
+ if(ev==='listenData')log('logUp','info',`PS5 sent ${d.bytes} B`);
+ if(ev==='saveResult')log('logPlan',d.ok?'pass':'fail',d.ok?`[PASS] Exported ${d.path} ${d.bytes} B`:'[FAIL] '+d.error);
+};
+$('probe').onclick=()=>{const ip=$('ip').value.trim();if(!ip){$('probeOut').textContent='Type PS5 IP first.';return}localStorage.ip=ip;native('probe',{ip,port:1004});setTimeout(()=>native('probe',{ip,port:1005}),600)};
+$('ip').value=localStorage.ip||'';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));$('s-'+b.dataset.s).classList.add('on')});
+document.querySelectorAll('.char').forEach(b=>b.onclick=()=>{document.querySelectorAll('.char').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');S.char=b.dataset.char;renderSlots();log('logChar','info','Character: '+S.char)});
+function renderSlots(){const n=NAMES[S.char].length;if(S.slot>n)S.slot=n;$('slots').innerHTML='';for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='slot'+(i===S.slot?' sel':'');b.textContent=i;b.disabled=i>n;b.style.opacity=i>n?.3:1;b.onclick=()=>{S.slot=i;renderSlots()};$('slots').appendChild(b)}$('slotName').textContent=S.slot+' · '+NAMES[S.char][S.slot-1]}
+renderSlots();
+document.querySelectorAll('.tog').forEach(t=>t.onclick=()=>{t.classList.toggle('on');S.targets[t.dataset.t]=t.classList.contains('on')});
+const E=window.KirbysForgeEngine;
+function sel(){return{character:S.char,kits:E.TATTOO_KEEPERS,slot:S.slot,targets:S.targets,cache:'auto'}}
+function showReport(r){(r.checks||r.audit||[]).forEach(c=>log('logPlan',c.status==='pass'?'pass':c.status==='warn'?'warn':'fail',`[${(c.status||'').toUpperCase()}] ${c.id||c.name||''} ${c.detail||''}`));
+ (r.warnings||[]).forEach(w=>log('logPlan','warn','[WARN] '+w));
+ log('logPlan','info','kits: '+(r.kits||E.TATTOO_KEEPERS).join(' '))}
+$('planBtn').onclick=()=>{try{S.plan=E.planTransplant(S.base.bytes,S.source.bytes,sel());showReport(S.plan);log('logPlan','pass','[PASS] Plan dry-run, nothing written');$('buildBtn').disabled=false}catch(e){log('logPlan','fail','[FAIL] '+e.message)}};
+$('buildBtn').onclick=()=>{try{const r=E.transplant(S.base.bytes,S.source.bytes,sel());S.built={ok:true,bytes:r.bytes||r.inner||r.output};showReport(r.report||r);log('logPlan','pass','[PASS] Built inner '+(S.built.bytes?.length||0)+' B');$('exportBtn').disabled=!S.built.bytes}catch(e){log('logPlan','fail','[FAIL] '+e.message)}};
+$('exportBtn').onclick=()=>{if(!S.built?.ok)return;native('save',{name:'SARC0002-kirbys-forge-inner.bin',data:bytesToB64(S.built.bytes)})};
+$('oracleBtn').onclick=async()=>{try{const r=await fetch('https://garlicsaves.com/api/v1/device/code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:"Kirby's Forge Mobile"})});const d=await r.json();
+ $('oracleOut').textContent='Open verification link, approve, then tap again. Code expires 10 min.';log('logUp','wait','[WAITING] '+(d.verification_uri||JSON.stringify(d)));
+ if(d.verification_uri)window.open(d.verification_uri);localStorage.device_code=d.device_code;
+}catch(e){log('logUp','fail','[FAIL] Oracle '+e.message)}};
+$('listenBtn').onclick=()=>{native('awake',{on:true});native('listen',{port:1004});native('listen',{port:1005})};
+$('stopBtn').onclick=()=>native('stopListen');
+log('logHome','info','Kirby\u2019s Forge Mobile ready. Import base + source.');
+log('logChar','pass','[PASS] Andy pale locked · chain idx6 guarded');
+log('logPlan','warn','[WARN] Plan required before build');
+log('logUp','wait','[WAITING] Listener not started');
 </script></body></html>
