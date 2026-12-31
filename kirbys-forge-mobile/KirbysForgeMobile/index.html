@@ -1,43 +1,45 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Kirby's Forge Mobile</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
-html,body{height:100%;overflow:hidden;background:#05070d;color:#fff;font-family:-apple-system,system-ui,sans-serif}
-.phone{height:100dvh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;padding:14px 14px 10px;background:radial-gradient(120% 55% at 85% -10%,#1d4ed8,#0b1226 45%,#05070d 78%)}
-.top{display:flex;justify-content:space-between;align-items:center;flex:none}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.13em;font-size:12px}.logo span{color:#38bdf8}
-.pill{font-size:11px;padding:5px 9px;border:1px solid #fff3;border-radius:999px;background:#fff1}
-h1{font-size:27px;line-height:1.05;letter-spacing:-.03em;margin:10px 0 4px;flex:none}
-.sub{color:#cbd5e1;font-size:13px;line-height:1.35;flex:none}
-.screen{display:none;flex:1;flex-direction:column;gap:10px;min-height:0;margin-top:10px}
+html,body{width:100%;height:100%;overflow:hidden;background:#05070d;color:#fff;font-family:-apple-system,system-ui,sans-serif}
+body{position:fixed;inset:0}
+.phone{width:100%;height:100dvh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 8px);background:radial-gradient(120% 55% at 85% -10%,#1d4ed8,#0b1226 45%,#05070d 78%)}
+.top{display:flex;justify-content:space-between;align-items:center;flex:none;gap:8px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:800;letter-spacing:.1em;font-size:11px;white-space:nowrap}.logo span{color:#38bdf8}.logo img{width:26px;height:26px;border-radius:7px;flex:none}
+.pill{font-size:10px;padding:4px 8px;border:1px solid #fff3;border-radius:999px;background:#fff1;white-space:nowrap;flex:none}
+h1{font-size:21px;line-height:1.1;letter-spacing:-.02em;margin:8px 0 3px;flex:none}
+.sub{color:#cbd5e1;font-size:12px;line-height:1.3;flex:none}
+.screen{display:none;flex:1 1 auto;flex-direction:column;gap:8px;min-height:0;overflow:hidden;margin-top:8px}
 .screen.on{display:flex}
-.card{background:linear-gradient(160deg,#ffffff1f,#ffffff0d);border:1px solid #ffffff24;border-radius:18px;padding:12px}
-.label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd;font-weight:700}
-.big{font-size:17px;font-weight:750;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.muted{color:#cbd5e1;font-size:12px;line-height:1.35;margin-top:2px;word-break:break-all}
-.btn{border:0;border-radius:999px;padding:12px;font-size:15px;font-weight:750;width:100%;background:#fff;color:#05070d;min-height:46px}
+.card{flex:none;background:linear-gradient(160deg,#ffffff1f,#ffffff0d);border:1px solid #ffffff24;border-radius:15px;padding:10px}
+.label{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:#93c5fd;font-weight:700}
+.big{font-size:15px;font-weight:750;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{color:#cbd5e1;font-size:11.5px;line-height:1.3;margin-top:2px;word-break:break-word}
+.btn{border:0;border-radius:999px;padding:9px 8px;font-size:13.5px;font-weight:750;width:100%;background:#fff;color:#05070d;min-height:40px}
 .btn.blue{background:#0070d1;color:#fff}.btn.ghost{background:#ffffff17;color:#fff;border:1px solid #ffffff2b}
 .btn:disabled{opacity:.35}
-.row{display:flex;gap:8px}.row .btn{flex:1}
-input{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid #ffffff2b;background:#020617;color:#fff}
-.status{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.6;background:#020617cc;border-radius:14px;padding:10px;border:1px solid #ffffff1f;flex:1;overflow:hidden;white-space:pre-wrap}
+.row{display:flex;gap:7px}.row .btn{flex:1;min-width:0}
+input{width:100%;min-width:0;font-size:16px;padding:8px 10px;border-radius:11px;border:1px solid #ffffff2b;background:#020617;color:#fff;min-height:40px}
+.status{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.5;background:#020617cc;border-radius:13px;padding:9px;border:1px solid #ffffff1f;flex:1 1 auto;min-height:40px;overflow:hidden;white-space:pre-wrap}
 .pass{color:#4ade80}.warn{color:#facc15}.fail{color:#f87171}.wait{color:#fde047}.info{color:#7dd3fc}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.char{height:104px;border-radius:18px;padding:12px;background:linear-gradient(160deg,#334155,#0f172a);border:1px solid #ffffff26;text-align:left;color:#fff;font-size:16px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.char{height:82px;border-radius:15px;padding:10px;background:linear-gradient(160deg,#334155,#0f172a);border:1px solid #ffffff26;text-align:left;color:#fff;font-size:15px;font-weight:800}
 .char.sel{background:linear-gradient(160deg,#0070d1,#172554);outline:2px solid #38bdf8}
-.char small{display:block;font-weight:500;color:#cbd5e1;font-size:12px;line-height:1.4;margin-top:4px}
-.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}
-.slot{height:44px;border-radius:12px;border:1px solid #ffffff2b;background:#ffffff12;color:#fff;font-weight:800;font-size:15px}
+.char small{display:block;font-weight:500;color:#cbd5e1;font-size:11px;line-height:1.35;margin-top:3px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:7px}
+.slot{height:38px;border-radius:11px;border:1px solid #ffffff2b;background:#ffffff12;color:#fff;font-weight:800;font-size:14px}
 .slot.sel{background:#fff;color:#000}
-.check{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff1a;font-size:14px}
+.check{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff1a;font-size:13px}
 .check:last-child{border:0}
-.tog{width:50px;height:30px;border-radius:999px;background:#334155;position:relative;border:0;flex:none}
-.tog:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.15s}
-.tog.on{background:#0070d1}.tog.on:after{left:23px}
-nav{flex:none;display:flex;gap:5px;background:#0f172acc;border:1px solid #ffffff26;border-radius:999px;padding:5px;margin-top:10px}
-nav button{flex:1;border:0;border-radius:999px;padding:10px 2px;background:transparent;color:#cbd5e1;font-weight:700;font-size:12px;min-height:42px}
+.tog{width:46px;height:28px;border-radius:999px;background:#334155;position:relative;border:0;flex:none}
+.tog:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:.15s}
+.tog.on{background:#0070d1}.tog.on:after{left:21px}
+nav{flex:none;display:flex;gap:4px;background:#0f172acc;border:1px solid #ffffff26;border-radius:999px;padding:4px;margin-top:8px}
+nav button{flex:1;min-width:0;border:0;border-radius:999px;padding:8px 1px;background:transparent;color:#cbd5e1;font-weight:700;font-size:11.5px;min-height:38px;white-space:nowrap}
 nav button.on{background:#fff;color:#000}
+@media (max-height:720px){h1{font-size:19px;margin-top:6px}.sub{display:none}.char{height:72px}.card{padding:9px}}
 </style></head><body><main class="phone">
-<div class="top"><div class="logo"><img src="kirby-icon.png" alt="Kirby" style="width:30px;height:30px;border-radius:8px">KIRBY'S <span>FORGE</span> MOBILE</div><div class="pill" id="pill">PS5 · LAN</div></div>
+<div class="top"><div class="logo"><img src="kirby-icon.png" alt="Kirby">KIRBY'S <span>FORGE</span> MOBILE</div><div class="pill" id="pill">PS5 · LAN</div></div>
 
 <section class="screen on" id="s-home">
 <h1>Your save. Your rules.</h1><p class="sub">Manual + settings only. Xeno source only — never the save.</p>

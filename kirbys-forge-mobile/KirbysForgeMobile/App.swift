@@ -111,8 +111,12 @@ struct ContentView: UIViewRepresentable {
         context.coordinator.web = web
         web.isOpaque = false
         web.backgroundColor = UIColor(red: 0.02, green: 0.03, blue: 0.05, alpha: 1)
+        web.underPageBackgroundColor = web.backgroundColor
+        web.scrollView.backgroundColor = web.backgroundColor
         web.scrollView.isScrollEnabled = false
         web.scrollView.bounces = false
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if let url = Bundle.main.url(forResource: "index", withExtension: "html") {
             web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         }
